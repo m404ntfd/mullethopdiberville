@@ -101,8 +101,10 @@ the controller can find it again after DHCP changes the IP. Assistance,
 open/close/reset, and kiosk-update commands retry through this saved connection.
 The controller also checks for its own updates automatically whenever it opens.
 
-Waiver Kiosk version 2.11.23, Systems Controller version 1.15.13, and Mullet Hop POS
-version 1.7.28 are the matching package versions. Kiosk 2.11.23 checks for updates
+Waiver Kiosk version 2.11.24, Systems Controller version 1.15.13, and Mullet Hop POS
+version 1.7.28 are the matching package versions. Kiosk 2.11.24 adds the built-in
+MH Fall video and schedules it from November 9, 2026 at 12:00 AM through November 26,
+2026 at 11:59 PM before returning to MH Daily. Kiosk 2.11.23 checks for updates
 every hour and automatically installs a pending update only after the screensaver has
 remained active without guest input for an additional 60 seconds. Kiosk 2.11.22 adds
 the built-in MH Halloween video and schedules it from October 23, 2026 at 10:00 AM through
@@ -419,6 +421,9 @@ Remote Control, and Misc pages.
   MH Halloween is included with the application and automatically overrides
   MH Daily from October 23, 2026 at 10:00 AM through October 31, 2026 at
   11:59 PM, after which the kiosk returns to MH Daily.
+  MH Fall is included with the application and automatically overrides MH Daily
+  from November 9, 2026 at 12:00 AM through November 26, 2026 at 11:59 PM,
+  after which the kiosk returns to MH Daily.
   Imported MP4 files are copied into the kiosk's managed application files so
   the source USB drive or download is no longer required. The managed folder is
   %LOCALAPPDATA%\MulletHopWaiverKiosk\Data\Application Files\Screensaver Videos,

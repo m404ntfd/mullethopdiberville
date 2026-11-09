@@ -70,6 +70,41 @@ if ($halloweenActualSha256 -ne $halloweenExpectedSha256) {
 $halloweenVideo = Get-Item -LiteralPath $halloweenOutputPath
 Write-Host "Halloween screensaver video assembled and verified: $($halloweenVideo.Length) bytes."
 
+$fallPartsDirectory = Join-Path $repositoryRoot "assets/fall-screensaver-parts"
+$fallOutputPath = Join-Path $repositoryRoot "assets/MulletHopFallScreensaver.mp4"
+$fallExpectedSha256 = "91e6e9c7ae64e6b9d1eda5d809ec1b64f868ff69279dd71c13dfb1e5c291d749"
+
+$fallParts = @(Get-ChildItem -LiteralPath $fallPartsDirectory -File -Filter "part-*.bin" |
+    Sort-Object Name)
+if ($fallParts.Count -eq 0) {
+    throw "No Fall screensaver video parts were found in $fallPartsDirectory."
+}
+
+$fallOutput = [System.IO.File]::Create($fallOutputPath)
+try {
+    foreach ($part in $fallParts) {
+        $input = [System.IO.File]::OpenRead($part.FullName)
+        try {
+            $input.CopyTo($fallOutput)
+        }
+        finally {
+            $input.Dispose()
+        }
+    }
+}
+finally {
+    $fallOutput.Dispose()
+}
+
+$fallActualSha256 =
+    (Get-FileHash -LiteralPath $fallOutputPath -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($fallActualSha256 -ne $fallExpectedSha256) {
+    throw "The assembled Fall screensaver video did not match the uploaded MP4."
+}
+
+$fallVideo = Get-Item -LiteralPath $fallOutputPath
+Write-Host "Fall screensaver video assembled and verified: $($fallVideo.Length) bytes."
+
 $businessClosedPartsDirectory = Join-Path $repositoryRoot "assets/business-closed-parts"
 $businessClosedOutputPath = Join-Path $repositoryRoot "assets/MulletHopBusinessClosed.mp4"
 $businessClosedExpectedSha256 = "b8d7cd5142a000027e5e0bff2d3024d3cf614b8064bcf8c7bb0d719b7c42ef1b"

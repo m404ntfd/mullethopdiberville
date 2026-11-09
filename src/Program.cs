@@ -425,6 +425,18 @@ internal static class BusinessHoursSmokeTest
                ScreensaverVideoCatalog.SelectConfigured(
                    new KioskSettings(), new DateTime(2026, 11, 1, 0, 0, 0)).Id ==
                    KioskScreensaverVideo.DefaultId &&
+               ScreensaverVideoCatalog.SelectConfigured(
+                   new KioskSettings(), new DateTime(2026, 11, 8, 23, 59, 59)).Id ==
+                   KioskScreensaverVideo.DefaultId &&
+               ScreensaverVideoCatalog.SelectConfigured(
+                   new KioskSettings(), new DateTime(2026, 11, 9, 0, 0, 0)).Id ==
+                   KioskScreensaverVideo.FallId &&
+               ScreensaverVideoCatalog.SelectConfigured(
+                   new KioskSettings(), new DateTime(2026, 11, 26, 23, 59, 59)).Id ==
+                   KioskScreensaverVideo.FallId &&
+               ScreensaverVideoCatalog.SelectConfigured(
+                   new KioskSettings(), new DateTime(2026, 11, 27, 0, 0, 0)).Id ==
+                   KioskScreensaverVideo.DefaultId &&
                KioskForm.CanInstallAutomaticUpdate(
                    true, true, false, false, false, false,
                    new DateTime(2024, 1, 1, 12, 0, 0),
@@ -4696,7 +4708,11 @@ internal sealed class KioskSettings
     public List<KioskAdvertisement> Advertisements { get; set; } = [];
     public string MainScreensaverVideoId { get; set; } = KioskScreensaverVideo.DefaultId;
     public List<KioskScreensaverVideo> ScreensaverVideos { get; set; } =
-        [KioskScreensaverVideo.CreateDefault(), KioskScreensaverVideo.CreateHalloween()];
+        [
+            KioskScreensaverVideo.CreateDefault(),
+            KioskScreensaverVideo.CreateHalloween(),
+            KioskScreensaverVideo.CreateFall()
+        ];
 
     public string StaffPinSalt { get; set; } = string.Empty;
     public string StaffPinHash { get; set; } = string.Empty;

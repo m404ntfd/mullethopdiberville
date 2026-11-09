@@ -112,6 +112,18 @@ jobs:
 
           Write-Host "Halloween screensaver video included: $($halloween.Length) bytes."
 
+          $fallPath = "publish/MulletHopFallScreensaver.mp4"
+          if (-not (Test-Path -LiteralPath $fallPath -PathType Leaf)) {
+            throw "The published kiosk is missing $fallPath."
+          }
+
+          $fall = Get-Item -LiteralPath $fallPath
+          if ($fall.Length -lt 1MB) {
+            throw "The published Fall screensaver video is unexpectedly small."
+          }
+
+          Write-Host "Fall screensaver video included: $($fall.Length) bytes."
+
           $businessClosedPath = "publish/MulletHopBusinessClosed.mp4"
           if (-not (Test-Path -LiteralPath $businessClosedPath -PathType Leaf)) {
             throw "The published kiosk is missing $businessClosedPath."
