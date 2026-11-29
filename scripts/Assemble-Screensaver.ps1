@@ -139,3 +139,39 @@ if ($businessClosedActualSha256 -ne $businessClosedExpectedSha256) {
 
 $businessClosedVideo = Get-Item -LiteralPath $businessClosedOutputPath
 Write-Host "Business Closed video assembled and verified: $($businessClosedVideo.Length) bytes."
+
+$christmasPartsDirectory = Join-Path $repositoryRoot "assets/christmas-screensaver-parts"
+$christmasOutputPath = Join-Path $repositoryRoot "assets/MulletHopChristmasScreensaver.mp4"
+$christmasExpectedSha256 = "7893b3df95fd21bc30c38487c48f938af3b849a10894d7eb2b787363c2698eea"
+
+$christmasParts = @(Get-ChildItem -LiteralPath $christmasPartsDirectory -File -Filter "part-*.bin" |
+    Sort-Object Name)
+if ($christmasParts.Count -eq 0) {
+    throw "No Christmas screensaver video parts were found in $christmasPartsDirectory."
+}
+
+$christmasOutput = [System.IO.File]::Create($christmasOutputPath)
+try {
+    foreach ($part in $christmasParts) {
+        $input = [System.IO.File]::OpenRead($part.FullName)
+        try {
+            $input.CopyTo($christmasOutput)
+        }
+        finally {
+            $input.Dispose()
+        }
+    }
+}
+finally {
+    $christmasOutput.Dispose()
+}
+
+$christmasActualSha256 =
+    (Get-FileHash -LiteralPath $christmasOutputPath -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($christmasActualSha256 -ne $christmasExpectedSha256) {
+    throw "The assembled Christmas screensaver video did not match the uploaded MP4."
+}
+
+$christmasVideo = Get-Item -LiteralPath $christmasOutputPath
+Write-Host "Christmas screensaver video assembled and verified: $($christmasVideo.Length) bytes."
+

@@ -8,6 +8,8 @@ internal sealed class KioskScreensaverVideo
     public const string HalloweenName = "MH Halloween";
     public const string FallId = "mh-fall";
     public const string FallName = "MH Fall";
+    public const string ChristmasId = "mh-christmas";
+    public const string ChristmasName = "MH Christmas";
 
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string Name { get; set; } = "Screensaver Video";
@@ -46,6 +48,16 @@ internal sealed class KioskScreensaverVideo
         ScheduledOverride = true,
         StartDateTime = new DateTime(2026, 11, 9, 0, 0, 0),
         EndDateTime = new DateTime(2026, 11, 26, 23, 59, 59)
+    };
+    public static KioskScreensaverVideo CreateChristmas() => new()
+    {
+        Id = ChristmasId,
+        Name = ChristmasName,
+        VideoFileName = ScreensaverVideoFiles.ChristmasPackagedFileName,
+        Enabled = true,
+        ScheduledOverride = true,
+        StartDateTime = new DateTime(2026, 12, 1, 0, 0, 0),
+        EndDateTime = new DateTime(2026, 12, 31, 23, 59, 59)
     };
 
     public bool IsScheduledActive(DateTime now) =>
@@ -86,6 +98,7 @@ internal sealed class KioskScreensaverVideo
         {
             if (!string.Equals(Id, HalloweenId, StringComparison.Ordinal) &&
                 !string.Equals(Id, FallId, StringComparison.Ordinal) &&
+                !string.Equals(Id, ChristmasId, StringComparison.Ordinal) &&
                 !Guid.TryParseExact(Id, "N", out _))
                 Id = Guid.NewGuid().ToString("N");
             Name = string.IsNullOrWhiteSpace(Name) ? "Screensaver Video" : Name.Trim();
@@ -127,18 +140,27 @@ internal static class ScreensaverVideoCatalog
             fallVideo = KioskScreensaverVideo.CreateFall();
             settings.ScreensaverVideos.Add(fallVideo);
         }
+        var christmasVideo = settings.ScreensaverVideos.FirstOrDefault(video =>
+            string.Equals(video.Id, KioskScreensaverVideo.ChristmasId, StringComparison.Ordinal));
+        if (christmasVideo is null)
+        {
+            christmasVideo = KioskScreensaverVideo.CreateChristmas();
+            settings.ScreensaverVideos.Add(christmasVideo);
+        }
 
         defaultVideo.Normalize(isDefault: true);
         var usedIds = new HashSet<string>(StringComparer.Ordinal)
         {
             KioskScreensaverVideo.DefaultId,
             KioskScreensaverVideo.HalloweenId,
-            KioskScreensaverVideo.FallId
+            KioskScreensaverVideo.FallId,
+            KioskScreensaverVideo.ChristmasId
         };
         foreach (var video in settings.ScreensaverVideos.Where(video =>
                      !ReferenceEquals(video, defaultVideo) &&
                      !ReferenceEquals(video, halloweenVideo) &&
-                     !ReferenceEquals(video, fallVideo)))
+                     !ReferenceEquals(video, fallVideo) &&
+                     !ReferenceEquals(video, christmasVideo)))
         {
             video.Normalize();
             while (!usedIds.Add(video.Id))
@@ -146,6 +168,7 @@ internal static class ScreensaverVideoCatalog
         }
         halloweenVideo.Normalize();
         fallVideo.Normalize();
+        christmasVideo.Normalize();
 
         if (string.IsNullOrWhiteSpace(settings.MainScreensaverVideoId) ||
             settings.ScreensaverVideos.All(video =>
@@ -212,6 +235,7 @@ internal static class ScreensaverVideoFiles
     public const string DefaultPackagedFileName = "MulletHopScreensaver.mp4";
     public const string HalloweenPackagedFileName = "MulletHopHalloweenScreensaver.mp4";
     public const string FallPackagedFileName = "MulletHopFallScreensaver.mp4";
+    public const string ChristmasPackagedFileName = "MulletHopChristmasScreensaver.mp4";
     public const string CustomVideoVirtualHost = "mullethop-screensaver-videos.local";
     private const long MaximumVideoBytes = 1_500_000_000;
 
@@ -266,7 +290,8 @@ internal static class ScreensaverVideoFiles
     private static bool IsPackaged(string? fileName) =>
         string.Equals(fileName, DefaultPackagedFileName, StringComparison.OrdinalIgnoreCase) ||
         string.Equals(fileName, HalloweenPackagedFileName, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(fileName, FallPackagedFileName, StringComparison.OrdinalIgnoreCase);
+        string.Equals(fileName, FallPackagedFileName, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(fileName, ChristmasPackagedFileName, StringComparison.OrdinalIgnoreCase);
 
     public static void DeleteIfManaged(string? fileName)
     {
@@ -604,7 +629,8 @@ internal sealed class ScreensaverVideoManagerControl : UserControl
             return;
         if (string.Equals(selected.Id, KioskScreensaverVideo.DefaultId, StringComparison.Ordinal) ||
             string.Equals(selected.Id, KioskScreensaverVideo.HalloweenId, StringComparison.Ordinal) ||
-            string.Equals(selected.Id, KioskScreensaverVideo.FallId, StringComparison.Ordinal))
+            string.Equals(selected.Id, KioskScreensaverVideo.FallId, StringComparison.Ordinal) ||
+            string.Equals(selected.Id, KioskScreensaverVideo.ChristmasId, StringComparison.Ordinal))
         {
             MessageBox.Show(this,
                 selected.Name + " is included with the kiosk and cannot be deleted. " +
